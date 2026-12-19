@@ -23,6 +23,10 @@ with the rule-based triples.
 **The model loses to the class-pair prior on both splits.** That baseline is given the correct object list, which the
 model does not have. The model overfits after epoch 3. The evaluation reports and weights are not in this repository.
 
+## Next steps
+
+See [docs/ROADMAP.md](docs/ROADMAP.md).
+
 ## Install
 
 Python 3.12 (3.10+ works for the unit tests). Test-only install, no ML stack:
@@ -111,7 +115,7 @@ scripts/              fetch_images.py drop_report.py
 
 G. Papadopoulos, P. Drakoulis, A. Ntovas, A. Doumanoglou and D. Zarpalas, "SADAMB: Advancing Spatially-Aware
 Vision-Language Modeling Through Datasets, Metrics, and Benchmarks", *Computers* 14(10), 413, 2025.
-[doi:10.3390/computers14100413](https://www.mdpi.com/2073-431X/14/10/413)
+[doi:10.3390/computers14100413](https://doi.org/10.3390/computers14100413)
 
 ## Conventions
 

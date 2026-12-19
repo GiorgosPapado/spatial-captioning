@@ -121,7 +121,7 @@ Supersedes the v2 'complete scenes only' format.
   rule 199 of the 400 captions (49.8%) held a repeated or reversed class pair (counted from the raw cache).
 - **400-image findings**: 366/400 (91.5%) scenes have a hidden object, so training data is mostly incomplete scenes;
   captions cover the (at most 4) largest objects and say nothing about the rest. **Pixel check (2026-12-17, 10
-  images of the 400-image run, seed 7, viewed next to their captions by the assistant; one reader, not independent):**
+  images of the 400-image run, seed 7, viewed next to their captions by an AI assistant; one reader, not independent):**
   selection met the plan's criteria (2 fallback, 3 stack, 3 hidden same-class drop, 2 other; the hidden same-class
   cases overlap the stack ones). Results: 8 of 10 captions were true of the image as far as can be judged. No sentence
   was falsified by a hidden object (hidden: bananas, horse, chair/table, books, person, chair). Defects found:
