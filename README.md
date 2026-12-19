@@ -60,7 +60,7 @@ Every command takes `--help`. Data root defaults below come from `SPATIAL_DATA_R
 ```powershell
 python -m spcap select-subset                       # work\subset_train.json, work\subset_val.json (annotations only)
 python -m spcap select-test                         # manifests\test_val2014.json, 1000 random val2014 images, seed 42
-# fetch the listed images into images\train2014 and images\val2014 (python scripts\fetch_images.py --root $env:SPATIAL_DATA_ROOT)
+# fetch the listed images into images\train2014 and images\val2014 (python scripts\fetch_images.py --root $env:SPATIAL_DATA_ROOT --test-manifest $env:SPATIAL_DATA_ROOT\manifests\test_val2014.json)
 python -m spcap prepare-data --images $env:SPATIAL_DATA_ROOT\images\train2014 --subset $env:SPATIAL_DATA_ROOT\work\subset_train.json --split train --out $env:SPATIAL_DATA_ROOT\work\cap_train --limit 50   # gate first (v3: expect 0% skipped, truncation informational)
 python -m spcap prepare-data --images ...\train2014 --split train --out ...\work\cap_train
 python -m spcap prepare-data --images ...\val2014 --subset ...\work\subset_val.json --split val --out ...\work\cap_val
