@@ -1,0 +1,8 @@
+# Pinned ML stack. Use as a constraint file (see README, Install).
+# torchvision is 0.29.1 because 0.29.0 requires torch==2.14.0 exactly and cannot resolve with torch 2.14.1.
+torch==2.14.1
+torchvision==0.29.1
+transformers==5.22.2
+accelerate==1.15.0
+timm==1.0.31
+numpy==2.5.4

@@ -1,0 +1,34 @@
+[project]
+name = "spatial-captioning"
+version = "0.1.0"
+description = "Spatial captioning trained on rule-based labels (not ground truth)."
+requires-python = ">=3.10"
+dependencies = ["pydantic-settings>=2", "pyyaml"]
+
+[project.optional-dependencies]
+# Heavy stack is only needed for data assembly, training and inference; unit tests run without it.
+ml = ["torch>=2.3", "torchvision>=0.18", "transformers", "accelerate", "timm", "pillow", "numpy", "scipy", "scikit-learn"]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+spatial-captioning = "spcap.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["data", "runs"]
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]   # lenient gate; tighten as the code base grows
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["slow: trains models or hits the network", "gpu: needs a GPU"]

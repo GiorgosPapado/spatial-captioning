@@ -1,0 +1,64 @@
+# Non-secret tunables. ${VAR:-default} is expanded from the environment at load time.
+data_root: ${SPATIAL_DATA_ROOT:-~/spatial-data}   # holds annotations/ images/ weights/ work/ (outside git)
+seed: 42
+detector:
+  name: torchvision_maskrcnn_v2   # swap by registering another Detector backend
+  score_threshold: 0.35   # the original YOLO ran at conf 0.35; relations.min_score then filters at 0.6
+  mask_threshold: 0.5
+depth:
+  name: hf_zoedepth_nyu_kitti
+  model_id: Intel/zoedepth-nyu-kitti   # MIT per model card
+  # revision: <40-char commit hash of the model repo>   # not pinned; part of the raw-cache hash
+  dtype: fp32          # fp16 exceeded tolerance (NaN / metres-level differences) on the sanity images
+  device: null         # null = cuda if available else cpu
+relations:   # rule version v3 (relations.RULE_VERSION): v2 thresholds, no complete-scene gate (non-exhaustive captions)
+  n_big_items: 4   # objects described per image (captions only: subset selection uses the dataclass default 4)
+  min_score: 0.6      # v1: 0.45; the detector still runs at 0.35, so 0.35-0.6 become low_score drops
+  max_box_frac: 0.9   # original comment said 80% but the code used 0.9
+  depth_close: 3.8
+  depth_diff: 1.5     # v1: 0.8 (metres)
+  overlap: 0.325
+  far: 3.2
+  container_iom: 0.8  # new in v2: nested boxes get no left/right
+model:
+  encoder: google/vit-base-patch16-224-in21k   # Apache-2.0 per hub card
+  encoder_revision: b4569560a39a0f1af58e3ddaf17facf20ab919b0   # commit hash from the Hub API, 2026-12-12; train refuses a missing/non-hash value unless --allow-unpinned
+  decoder: openai-community/gpt2   # MIT per hub card (this is the repo "gpt2" redirects to)
+  decoder_revision: 607a30d783dfa663caf39e06633721c8d4cfcd7e
+  max_caption_words: 50   # caption budget: whole trailing sentences are dropped, count reported as stats.truncated
+train:   # untuned defaults
+  smoke_images: 50
+  smoke_epochs: 1
+  epochs: 15
+  batch_size: 16           # micro-batch (images); effective batch = batch_size * grad_accum
+  grad_accum: 2
+  lr: 5.0e-5
+  weight_decay: 0.01
+  warmup_frac: 0.03        # share of all optimizer steps spent warming up linearly; cosine decay after
+  grad_clip: 1.0
+  precision: bf16          # bf16 | fp16 | fp32 | auto; ignored (fp32) on CPU; bf16 on a GPU without it is an error
+  device: auto             # auto | cpu | cuda | cuda:N ("cuda" fails with an actionable error when absent)
+  max_target_tokens: 96    # label tokens incl. eos; a longer caption is refused, never truncated (50 words ~ 70 tokens)
+  patience: 3              # epochs without val-loss improvement before stopping (null = never)
+  num_workers: 2
+  save_every: 200          # optimizer steps between resume.pt writes (0 = only at epoch ends and at the end)
+  save_resume: true
+  max_steps: null
+  gpu_memory_fraction: 0.8    # caps torch's allocator at this share of VRAM so exceeding it raises OOM instead of silently spilling into shared system memory (null = no cap)
+subset:   # annotation-only selection, see src/*/data/subset.py; weights and targets are defaults, not tuned facts
+  n_train: 20000
+  n_val: 2000
+  min_side: 320
+  min_instances: 2
+  max_instances: 6
+  min_area_frac: 0.01
+  max_box_frac: 0.8
+  max_total_instances: 12
+  class_cap_frac: 0.25
+  max_per_multiset: 10
+  class_scale: 10.0
+  w_class: 1.0
+  w_pair: 1.0
+  w_geom: 1.0
+  w_quality: 0.2
+  geometry_targets: {left_right: 0.5, above_below: 0.4, overlap: 0.35, same_class: 0.25}   # untuned defaults
