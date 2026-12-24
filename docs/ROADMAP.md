@@ -47,7 +47,7 @@ Question: can the model learn left/right from a few hundred images at all? Needs
 
 - A small local demo: pick a photo, see the caption, the boxes and the depth behind each sentence.
 - Implement `export-onnx` and check that CPU output matches PyTorch.
-- Pin the depth model revision and record the detector weight hashes.
+- Record the detector weight hashes.
 - Try your own photos. COCO-trained parts may do worse on them, so hand-check before relying on the output.
 
 Check the model and data terms in the README before sharing weights or using this commercially.

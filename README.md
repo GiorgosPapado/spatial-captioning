@@ -1,31 +1,60 @@
 # spatial-captioning
 
-Status: research code. Spatial captioning (ViT-base encoder + GPT-2 decoder (VisionEncoderDecoder)) trained on **rule-based labels, not ground truth**.
-The pipeline (select, prepare-data, dedup, train, evaluate, infer) has been run once end to end on a COCO 2014 subset; see Results.
+An image captioning model trained to say where objects are, for example "a cup is to the left of and above a bowl".
+**It did not work: a simple baseline that never looks at the image describes spatial relations better.** This repository
+holds the full pipeline, the result, and what the evidence says about why.
 
-Labels come from a COCO instance-segmentation detector plus a monocular depth estimate plus hand-written
-relation rules (left/right, above/below, front/behind). Any metric measures agreement with those rules,
-not real-world correctness.
+The training captions come from rules, not people. Every score measures agreement with those rules, not real-world
+accuracy.
 
-The relation rules re-implement those of the pipeline described in the SADAMB paper (see Citation), with a different
-detector, depth backend, thresholds and caption format. These results are not the paper's results.
+## Result
 
-## Results
+Relation F1 (micro) asks how many "object, relation, object" statements match the rule-made ones. Higher is better.
 
-One training run (early stop after 6 epochs, best validation loss at epoch 3). Scores are micro relation F1: agreement
-with the rule-based triples.
+| Split | Model | Class-pair prior | Most frequent caption |
+|---|---|---|---|
+| **test** (random, 999 images scored) | **0.125** (95% CI 0.111 to 0.140) | **0.282** | 0.0 |
+| val (rebalanced) | 0.082 (95% CI 0.074 to 0.090) | 0.240 | 0.0 |
 
-| Split | Model | Class-pair prior (B1) | Most frequent caption (B0) | Stack F1 (model) | Object F1 (model) |
-|---|---|---|---|---|---|
-| val (rebalanced) | 0.082 (95% CI 0.074 to 0.090) | 0.240 | 0.0 | 0.31 | 0.59 |
-| test (random, 999 images scored) | 0.125 (95% CI 0.111 to 0.140) | 0.282 | 0.0 | 0.46 | 0.71 |
+The class-pair prior states the most common training relation for each pair of object classes in the image. It is given
+the correct object list, which the model does not have, so the comparison favours the baseline. How much of the gap this
+explains was not measured.
 
-**The model loses to the class-pair prior on both splits.** That baseline is given the correct object list, which the
-model does not have. The model overfits after epoch 3. The evaluation reports and weights are not in this repository.
+This is one training run with one seed. **The evaluation reports and the weights are not in this repository**, so these
+numbers cannot be checked from the files here.
 
-## Next steps
+## What was built
 
-See [docs/ROADMAP.md](docs/ROADMAP.md).
+1. **Labels.** A detector (Mask R-CNN) and a depth model (ZoeDepth) process a chosen subset of COCO 2014 photos.
+   Hand-written rules turn boxes and depth into relations: left/right, above/below, in front/behind. Templates turn the
+   relations into captions.
+2. **Model.** A ViT-base image encoder with a GPT-2 text decoder, trained end to end on those captions.
+3. **Evaluation.** A parser turns each generated caption back into statements, which are scored against the rules and two
+   baselines, with intervals from resampling images. The test split was scored once.
+
+## What the evidence says about why
+
+- **It overfits early.** Validation loss was best at epoch 3 and training stopped after epoch 6.
+- **It names objects much better than it relates them.** Object F1 is 0.71 on test and 0.59 on val. A statement counts
+  only if both objects and the relation are right, so naming errors also lower the relation score. The two causes have
+  not been separated.
+- **Left/right is the weakest relation**, with F1 of 0.05 to 0.07 on val.
+- **The labels are noisy.** In a check of 10 captions against their images, 8 were true as far as could be judged. The
+  defects came from duplicate detections and wrong object names. One AI assistant did this check
+  ([data card](docs/DATA_CARD.md)).
+
+Not known yet: whether the model uses the image for left/right at all, and whether the fault lies in the data, the
+training or the architecture.
+
+## What I would try next
+
+1. **Overfit a few hundred images.** If the model cannot learn left/right even there, the problem is the input, the model
+   or a bug, and more data will not help.
+2. **Compare captions for an image and its mirror**, to see whether left and right follow the picture.
+3. **Score relations only where both objects were named correctly**, to separate naming errors from relation errors.
+4. Then change one thing at a time: more regularisation, a higher input resolution, or detected boxes as extra input.
+
+The steps are in the [roadmap](docs/ROADMAP.md). None of them has been run.
 
 ## Install
 
@@ -86,6 +115,14 @@ Notes on the commands (checked against `--help`):
   the whole split once. `infer` falls back to the CPU with a warning.
 - `export-onnx` is still a stub and raises `NotImplementedError`.
 
+## Limits
+
+- Labels are detector and depth-model output passed through rules. No person has checked them.
+- Captions cover at most the 4 largest objects and leave the rest out.
+- The test split has been used once. A new held-out number needs a new split.
+- The depth model was not pinned to a fixed version when the reported labels were made. It is pinned now, so new labels
+  carry a different config hash ([data card](docs/DATA_CARD.md), 'Depth').
+
 ## Structure
 
 ```
@@ -112,6 +149,9 @@ scripts/              fetch_images.py drop_report.py
     the Flickr Terms of Use.
 
 ## Citation
+
+The relation rules re-implement those of the pipeline described in this paper, with a different detector, depth model,
+thresholds and caption format. The results above are not the paper's results.
 
 G. Papadopoulos, P. Drakoulis, A. Ntovas, A. Doumanoglou and D. Zarpalas, "SADAMB: Advancing Spatially-Aware
 Vision-Language Modeling Through Datasets, Metrics, and Benchmarks", *Computers* 14(10), 413, 2025.
