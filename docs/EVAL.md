@@ -80,4 +80,5 @@ Status: one run evaluated on val and test (results in the README). No hand-check
   train/val against its ids and file names. AdamW weight decay (`train.weight_decay`) is applied to every parameter,
   biases and LayerNorm weights included (the original recipe did the same; the usual exclusion is not made), so it
   is part of what the reported numbers depend on.
-- Results: none yet.
+- Results: one run, scored on val and once on test; numbers are in the README. The JSON reports are not in this
+  repository.
