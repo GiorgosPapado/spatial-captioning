@@ -83,6 +83,17 @@ def test_model_predict_shape_and_units():
     assert np.isfinite(depth).all() and depth.min() > 0
 
 
+def test_shipped_config_pins_the_depth_model_to_a_commit_hash():
+    import re
+
+    from spcap.config import load_config
+
+    depth = load_config()["depth"]
+    assert depth["model_id"] == "Intel/zoedepth-nyu-kitti" and re.fullmatch(r"[0-9a-f]{40}", depth["revision"])
+    est = build_depth_estimator(depth["name"], **{k: v for k, v in depth.items() if k != "name"})
+    assert est.revision == depth["revision"]
+
+
 def test_revision_is_passed_to_both_hub_loaders(monkeypatch):
     """A `revision` in the depth config reaches processor and model loading (fake torch/transformers, no download)."""
     import sys

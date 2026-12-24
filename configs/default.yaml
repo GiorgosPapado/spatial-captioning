@@ -8,7 +8,7 @@ detector:
 depth:
   name: hf_zoedepth_nyu_kitti
   model_id: Intel/zoedepth-nyu-kitti   # MIT per model card
-  # revision: <40-char commit hash of the model repo>   # not pinned; part of the raw-cache hash
+  revision: f364d4c7936e91f465abba182208dd68142bf0ca   # commit hash, same as spatial-vqa; part of the raw-cache hash. The reported results were made BEFORE this pin (revision unset), see docs/DATA_CARD.md 'Depth'
   dtype: fp32          # fp16 exceeded tolerance (NaN / metres-level differences) on the sanity images
   device: null         # null = cuda if available else cpu
 relations:   # rule version v3 (relations.RULE_VERSION): v2 thresholds, no complete-scene gate (non-exhaustive captions)
