@@ -1,5 +1,11 @@
 # spatial-captioning
 
+- **Goal:** Find out if a captioning model can learn to say where objects are.
+- **What I did:** Built the full pipeline, from labels to evaluation, and trained one model.
+- **Result:** It did not work: 0.125 relation F1, against 0.282 for a baseline that never sees the image.
+- **Not included:** More training runs, the tests that would separate the possible causes.
+- **Finished:** 26 December 2026
+
 An image captioning model trained to say where objects are, for example "a cup is to the left of and above a bowl".
 **It did not work: a simple baseline that never looks at the image describes spatial relations better.** This repository
 holds the full pipeline, the result, and what the evidence says about why.
@@ -54,7 +60,7 @@ training or the architecture.
 3. **Score relations only where both objects were named correctly**, to separate naming errors from relation errors.
 4. Then change one thing at a time: more regularisation, a higher input resolution, or detected boxes as extra input.
 
-The steps are in the [roadmap](docs/ROADMAP.md). None of them has been run.
+The steps are in the [roadmap](docs/ROADMAP.md). None of them has been run, and none is planned.
 
 ## Install
 
@@ -161,3 +167,8 @@ Vision-Language Modeling Through Datasets, Metrics, and Benchmarks", *Computers*
 
 No paths, secrets or work at import time. Seeded steps. Data, runs and weights stay out of git.
 Anything not run is reported as not run.
+
+## Finished
+
+Finished on 26 December 2026. No further work is planned.
+Known limits: see [Limits](#limits) and [what was not tried](#what-i-would-try-next).
